@@ -110,12 +110,33 @@ function renderOverview() {
     updateStatusLabel();
   });
 }
+<!-- Replace the raw JSON textarea with this friendly form -->
+<form id="churn-form" style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
+  <label>
+    How many months have they been a customer?
+    <input type="number" id="tenure" value="12" min="0" required />
+  </label>
 
-function renderModule(key) {
-  const m = MODULES[key];
-  if (!m) return renderOverview();
-  setActiveNav(key);
-  updateStatusLabel();
+  <label>
+    Monthly bill amount ($)
+    <input type="number" id="monthly_charges" value="70.5" step="0.01" required />
+  </label>
+
+  <label>
+    Contract type
+    <select id="contract">
+      <option value="Month-to-month">Month-to-month</option>
+      <option value="One year">One year</option>
+      <option value="Two year">Two year</option>
+    </select>
+  </label>
+
+  <button type="submit">Check Churn Risk</button>
+</form>
+
+<div id="result"></div>
+
+
 
   contentArea.innerHTML = `
     <button onclick="renderOverview()" class="text-sm text-gray-400 hover:text-white mb-5 inline-block">← Back to Overview</button>
@@ -168,4 +189,25 @@ navButtons.forEach((btn) => {
 });
 
 renderOverview();
+document.getElementById('churn-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const payload = {
+    tenure: Number(document.getElementById('tenure').value),
+    monthly_charges: Number(document.getElementById('monthly_charges').value),
+    contract: document.getElementById('contract').value
+  };
+
+  try {
+    const res = await fetch('https://your-real-backend-url/predict/churn', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    document.getElementById('result').innerText = `Result: ${data.prediction}`;
+  } catch (err) {
+    document.getElementById('result').innerText = "Unable to get a prediction right now. Please try again.";
+  }
+});
 
